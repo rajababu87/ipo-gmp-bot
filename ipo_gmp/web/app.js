@@ -38,6 +38,33 @@
     })
     .catch(() => {});
 
+  // Check authentication status and show Sign Out button when enabled
+  fetch("/api/me")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data && data.auth_enabled && data.authenticated) {
+        $("auth-user").textContent = data.username || "";
+        $("auth-controls").classList.remove("hidden");
+      }
+    })
+    .catch(() => {});
+
+  const logoutBtn = $("logout-btn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      await fetch("/api/logout", { method: "POST" }).catch(() => {});
+      window.location.href = "/login";
+    });
+  }
+
+  function handleUnauthorized(resp) {
+    if (resp.status === 401) {
+      window.location.href = "/login";
+      return true;
+    }
+    return false;
+  }
+
   // Dropzone & file selection
   const dropzone = $("dropzone");
   const fileInput = $("pdf-input");
@@ -236,6 +263,7 @@
 
     try {
       const resp = await fetch("/api/predict", { method: "POST", body: formData });
+      if (handleUnauthorized(resp)) return;
       const data = await resp.json();
       if (!resp.ok) {
         throw new Error(data.detail || "Prediction failed.");
@@ -270,6 +298,7 @@
           subscription: subRaw ? Number(subRaw) : null,
         }),
       });
+      if (handleUnauthorized(resp)) return;
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.detail || "Recalculation failed.");
       renderPrediction(data);
@@ -333,6 +362,7 @@
         refresh: forceRefresh ? "true" : "false",
       });
       const resp = await fetch(`/api/gmp?${qs.toString()}`);
+      if (handleUnauthorized(resp)) return;
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.detail || "Failed to load live GMP.");
 

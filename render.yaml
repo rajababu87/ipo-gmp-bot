@@ -9,6 +9,11 @@ services:
         value: "300"
       - key: GMP_SOURCE
         value: "auto"
+      # Optional: set both to enable Username & Password login protection on the Web UI
+      - key: APP_USERNAME
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
       # Optional: set both below in Render Dashboard to run Telegram Bot webhook in the same free service
       - key: TELEGRAM_BOT_TOKEN
         sync: false

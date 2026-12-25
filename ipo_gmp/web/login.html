@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — IPO GMP Pulse</title>
+  <meta name="description" content="Sign in to access IPO GMP Pulse live tracker and local IPO PDF predictor." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="login-shell">
+    <section class="surface login-card">
+      <div class="brand login-brand">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <div>
+          <div class="brand-title">IPO GMP Pulse</div>
+          <div class="brand-sub">Mainboard &amp; SME · Local ML Predictor</div>
+        </div>
+      </div>
+
+      <h1 class="login-heading">Sign in</h1>
+      <p class="login-sub">Enter your credentials to open the IPO PDF predictor and live GMP dashboard.</p>
+
+      <form id="login-form" class="login-form" novalidate>
+        <label class="field">
+          <span class="field-label">Username</span>
+          <input id="login-username" type="text" autocomplete="username" required autofocus />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Password</span>
+          <input id="login-password" type="password" autocomplete="current-password" required />
+        </label>
+
+        <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+        <button id="login-submit" type="submit" class="btn-primary login-btn">Sign In</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const form = document.getElementById("login-form");
+      const errBox = document.getElementById("login-error");
+      const submitBtn = document.getElementById("login-submit");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errBox.classList.add("hidden");
+
+        const username = document.getElementById("login-username").value.trim();
+        const password = document.getElementById("login-password").value;
+        if (!username || !password) {
+          errBox.textContent = "Please enter both username and password.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing in…";
+        try {
+          const resp = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            throw new Error(data.detail || "Invalid credentials.");
+          }
+          window.location.href = "/";
+        } catch (err) {
+          errBox.textContent = err.message || "Sign in failed.";
+          errBox.classList.remove("hidden");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

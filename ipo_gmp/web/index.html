@@ -21,14 +21,21 @@
         </div>
       </div>
 
-      <nav class="tab-nav" role="tablist" aria-label="Views">
-        <button id="tab-btn-predict" class="tab-btn active" role="tab" aria-selected="true" data-tab="predict">
-          PDF Predictor
-        </button>
-        <button id="tab-btn-live" class="tab-btn" role="tab" aria-selected="false" data-tab="live">
-          Live IPO GMP
-        </button>
-      </nav>
+      <div class="topbar-right">
+        <nav class="tab-nav" role="tablist" aria-label="Views">
+          <button id="tab-btn-predict" class="tab-btn active" role="tab" aria-selected="true" data-tab="predict">
+            PDF Predictor
+          </button>
+          <button id="tab-btn-live" class="tab-btn" role="tab" aria-selected="false" data-tab="live">
+            Live IPO GMP
+          </button>
+        </nav>
+
+        <div id="auth-controls" class="auth-controls hidden">
+          <span id="auth-user" class="auth-user"></span>
+          <button id="logout-btn" type="button" class="btn-secondary btn-compact">Sign Out</button>
+        </div>
+      </div>
     </div>
   </header>
 

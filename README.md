@@ -84,23 +84,30 @@ uvicorn web_app:app --host 0.0.0.0 --port 7860
 
 Then open `http://localhost:7860` to upload any IPO PDF (up to 80 MB) or browse live Mainboard & SME GMPs.
 
+## Web Authentication (Username & Password)
+
+To protect your deployed Web UI and API behind a login screen, set these two environment variables (in Render **Environment** or local `.env`):
+
+```bash
+APP_USERNAME=your_username
+APP_PASSWORD=your_strong_password
+```
+
+- When both are set, `/` redirects to `/login`, and `/api/gmp`, `/api/predict`, and `/api/refine` require a valid signed `HttpOnly` session cookie (7-day expiry) or HTTP Basic Auth.
+- `/health` and `/telegram/webhook` remain accessible for Render health checks and Telegram updates.
+- Leave them blank in local development if you want auth disabled.
+
 ## 100% Free Hosting (No Credit Card Required)
 
-### Option 1: Hugging Face Spaces (Recommended — 2 vCPU, 16 GB RAM Free)
-Best for large 100–500 page SEBI RHP PDFs because of the generous **16 GB RAM** free tier.
+### Option 1: Render (Recommended — Free Web Service, No Credit Card)
+1. Go to [render.com](https://render.com) → sign in with GitHub.
+2. Click **+ New → Web Service** (or **Blueprint** using [`render.yaml`](render.yaml)) and select this repo.
+3. Choose **Runtime: Docker** and **Instance Type: Free (\$0/month)** — peak memory is ~210 MB, well within Render's 512 MB limit.
+4. Under **Environment**, add `APP_USERNAME` and `APP_PASSWORD` to lock your web app behind login (and optionally `TELEGRAM_BOT_TOKEN` + `WEBHOOK_URL` to run the Telegram bot in the same free service).
 
-1. Create a free account at [huggingface.co/spaces](https://huggingface.co/spaces) → **New Space** → SDK: **Docker** (Blank) → **Free CPU Basic (16 GB RAM)**.
-2. Push this project (which already includes [`Dockerfile`](Dockerfile) configured for port `7860`) to the Space's Git repo (or upload files in the Space UI).
-3. *(Optional — run your Telegram bot inside the same free Space!)* In Space **Settings → Variables & Secrets**, add:
-   - `TELEGRAM_BOT_TOKEN` = your `@BotFather` token
-   - `WEBHOOK_URL` = `https://<your-username>-<space-name>.hf.space`
-   - `TELEGRAM_WEBHOOK_SECRET` = any random string
-
-### Option 2: Render (Free Web Service — Auto-Deploy from GitHub)
-1. Push this folder to a GitHub repository.
-2. Go to [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint** (uses [`render.yaml`](render.yaml)) or **New → Web Service** (Docker, Free plan).
-3. *(Optional)* Add `TELEGRAM_BOT_TOKEN` and `WEBHOOK_URL` (`https://<your-app>.onrender.com`) in Render Environment Variables to enable the Telegram bot webhook too.
-   *(Note: Render Free has 512 MB RAM and sleeps after 15 min idle; for 400-page RHP PDFs, Hugging Face Spaces' 16 GB RAM is much smoother.)*
+### Option 2: Railway (Free Plan — \$5/month Free Usage, No Credit Card)
+1. Go to [railway.com](https://railway.com) → **New Project → Deploy from GitHub repo**.
+2. Railway auto-detects [`Dockerfile`](Dockerfile); add `APP_USERNAME` / `APP_PASSWORD` in **Variables**.
 
 ## Running Tests
 

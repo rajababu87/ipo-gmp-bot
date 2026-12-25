@@ -100,3 +100,75 @@ def test_web_app_ui_health_predict_and_refine() -> None:
             gmp_data = r_gmp.json()
             assert gmp_data["count"] == 1
             assert gmp_data["records"][0]["name"] == "Transline Technologies"
+
+
+def test_web_app_username_password_authentication(monkeypatch) -> None:
+    monkeypatch.setenv("APP_USERNAME", "raja")
+    monkeypatch.setenv("APP_PASSWORD", "super-secret-123")
+    monkeypatch.delenv("AUTH_SECRET", raising=False)
+
+    with TestClient(web_app.app) as client:
+        # Unauthenticated browser request redirects to /login
+        r_root = client.get("/", follow_redirects=False)
+        assert r_root.status_code == 302
+        assert r_root.headers["location"] == "/login"
+
+        # Login page loads cleanly
+        r_login_page = client.get("/login")
+        assert r_login_page.status_code == 200
+        assert "Sign in" in r_login_page.text
+
+        # /health remains accessible without auth for Render health checks
+        r_health = client.get("/health")
+        assert r_health.status_code == 200
+        assert r_health.json()["auth_enabled"] is True
+
+        # Protected API endpoints return 401 when unauthenticated
+        assert client.get("/api/gmp").status_code == 401
+        assert (
+            client.post(
+                "/api/predict",
+                files={"file": ("zenith.pdf", _sample_pdf_bytes(), "application/pdf")},
+            ).status_code
+            == 401
+        )
+
+        # Wrong password rejected
+        r_bad = client.post("/api/login", json={"username": "raja", "password": "wrong"})
+        assert r_bad.status_code == 401
+
+        # Valid login sets HttpOnly signed session cookie
+        r_ok = client.post("/api/login", json={"username": "raja", "password": "super-secret-123"})
+        assert r_ok.status_code == 200
+        assert r_ok.json()["username"] == "raja"
+        assert "ipo_gmp_session" in client.cookies
+
+        # Authenticated session can access /, /api/me, and /api/predict
+        assert client.get("/").status_code == 200
+        me = client.get("/api/me").json()
+        assert me["auth_enabled"] is True
+        assert me["authenticated"] is True
+        assert me["username"] == "raja"
+
+        r_pred = client.post(
+            "/api/predict",
+            files={"file": ("zenith.pdf", _sample_pdf_bytes(), "application/pdf")},
+        )
+        assert r_pred.status_code == 200
+
+        # Logout revokes session
+        assert client.post("/api/logout").status_code == 200
+        assert client.get("/api/gmp").status_code == 401
+        assert client.get("/", follow_redirects=False).status_code == 302
+
+        # HTTP Basic Auth also works for script/curl access
+        import base64
+
+        basic = base64.b64encode(b"raja:super-secret-123").decode("ascii")
+        r_basic = client.post(
+            "/api/predict",
+            headers={"Authorization": f"Basic {basic}"},
+            files={"file": ("zenith.pdf", _sample_pdf_bytes(), "application/pdf")},
+        )
+        assert r_basic.status_code == 200
+

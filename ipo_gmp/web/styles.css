@@ -268,6 +268,8 @@ body {
 }
 
 input[type="number"],
+input[type="text"],
+input[type="password"],
 input[type="search"] {
   width: 100%;
   font-family: var(--font-mono);
@@ -280,6 +282,8 @@ input[type="search"] {
   transition: border-color 0.15s ease;
 }
 
+input[type="text"],
+input[type="password"],
 input[type="search"] {
   font-family: var(--font-sans);
 }
@@ -705,6 +709,72 @@ input:focus {
   font-size: 12.5px;
   color: var(--ink-soft);
   border-top: 1px solid var(--border);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.auth-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-user {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.btn-compact {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.login-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px;
+}
+
+.login-brand {
+  margin-bottom: 22px;
+}
+
+.login-heading {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.login-sub {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-btn {
+  width: 100%;
+  margin-top: 4px;
 }
 
 @media (max-width: 760px) {

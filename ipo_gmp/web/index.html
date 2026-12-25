@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPO GMP Pulse — Local PDF Predictor &amp; Live Indian IPO GMP</title>
+  <meta name="description" content="Upload any Indian IPO DRHP, RHP, or Broker Note PDF to predict Grey Market Premium locally, or track live Mainboard and SME IPO GMP." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <div>
+          <div class="brand-title">IPO GMP Pulse</div>
+          <div class="brand-sub">Mainboard &amp; SME · Local ML Predictor</div>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Views">
+        <button id="tab-btn-predict" class="tab-btn active" role="tab" aria-selected="true" data-tab="predict">
+          PDF Predictor
+        </button>
+        <button id="tab-btn-live" class="tab-btn" role="tab" aria-selected="false" data-tab="live">
+          Live IPO GMP
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: LOCAL PDF PREDICTOR -->
+    <section id="panel-predict" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-predict">
+      <div class="section-head">
+        <h1>Predict IPO GMP from Document</h1>
+        <p class="lead">
+          Upload an Indian IPO <strong>RHP, DRHP, or Broker Note PDF</strong>. Fundamentals are extracted and scored locally using dedicated Mainboard &amp; SME ML models trained on <span id="model-sample-count">340</span> historical Indian IPOs.
+        </p>
+      </div>
+
+      <div class="predict-layout">
+        <form id="predict-form" class="surface upload-panel" novalidate>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload IPO PDF document">
+            <input id="pdf-input" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain" hidden />
+            <div class="dropzone-icon" aria-hidden="true">PDF</div>
+            <div id="dropzone-title" class="dropzone-title">Drop IPO RHP / DRHP PDF here or click to browse</div>
+            <div id="dropzone-sub" class="dropzone-sub">Supports multi-hundred page SEBI filings up to 80 MB · Processed locally</div>
+          </div>
+
+          <div class="inputs-grid">
+            <label class="field">
+              <span class="field-label">Upper Price Band (₹) <span class="opt">optional</span></span>
+              <input id="input-price" type="number" step="0.05" min="1" placeholder="e.g. 539 (needed for DRHPs)" />
+            </label>
+            <label class="field">
+              <span class="field-label">Live Subscription (×) <span class="opt">optional</span></span>
+              <input id="input-sub" type="number" step="0.01" min="0" placeholder="e.g. 103.27 (Day 2/3 boost)" />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button id="predict-submit" type="submit" class="btn-primary">Predict GMP Locally</button>
+            <span id="predict-status" class="status-text" role="status" aria-live="polite"></span>
+          </div>
+
+          <div id="predict-error" class="alert alert-error hidden" role="alert"></div>
+        </form>
+
+        <div id="result-area" class="surface result-panel hidden" aria-live="polite">
+          <div class="result-top">
+            <div>
+              <div class="result-meta">
+                <span id="res-category" class="tag">Mainboard</span>
+                <span id="res-confidence" class="tag tag-neutral">High confidence</span>
+                <span id="res-mode" class="tag tag-neutral">Document Fundamentals</span>
+              </div>
+              <h2 id="res-company" class="result-company">—</h2>
+              <div id="res-signal" class="result-signal">—</div>
+            </div>
+
+            <div class="headline-stat">
+              <div class="stat-label">Predicted GMP</div>
+              <div id="res-gmp-pct" class="stat-value mono">—</div>
+              <div id="res-gmp-rs" class="stat-sub mono">—</div>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <div class="summary-cell">
+              <span class="cell-label">Issue Price</span>
+              <span id="res-price" class="cell-value mono">—</span>
+            </div>
+            <div class="summary-cell">
+              <span class="cell-label">Est. Listing</span>
+              <span id="res-est-listing" class="cell-value mono">—</span>
+            </div>
+            <div class="summary-cell">
+              <span class="cell-label">Likely Range</span>
+              <span id="res-range" class="cell-value mono">—</span>
+            </div>
+            <div class="summary-cell">
+              <span class="cell-label">Est. Gain / Lot</span>
+              <span id="res-lot-gain" class="cell-value mono">—</span>
+            </div>
+          </div>
+
+          <div class="refine-bar">
+            <div class="refine-title">Instant Recalculate (no re-upload needed)</div>
+            <div class="refine-controls">
+              <input id="refine-price" type="number" step="0.05" min="1" placeholder="Price ₹" aria-label="Refine upper price band" />
+              <input id="refine-sub" type="number" step="0.01" min="0" placeholder="Subscription ×" aria-label="Refine subscription multiple" />
+              <button id="refine-btn" type="button" class="btn-secondary">Recalculate</button>
+            </div>
+          </div>
+
+          <div class="result-columns">
+            <div>
+              <h3 class="subhead">Extracted Document Metrics</h3>
+              <dl id="res-metrics" class="metrics-list"></dl>
+            </div>
+            <div>
+              <h3 class="subhead">Key Drivers</h3>
+              <ul id="res-drivers" class="drivers-list"></ul>
+              <div id="res-warnings" class="warnings-box hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE IPO GMP TABLE -->
+    <section id="panel-live" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-live">
+      <div class="section-head live-head">
+        <div>
+          <h1>Live Indian IPO GMP</h1>
+          <p id="live-subtitle" class="lead">Mainboard &amp; SME Grey Market Premium — updated from live trackers.</p>
+        </div>
+        <button id="live-refresh-btn" type="button" class="btn-secondary">Refresh</button>
+      </div>
+
+      <div class="surface">
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Category filter">
+            <button class="pill active" data-cat="all">All Boards</button>
+            <button class="pill" data-cat="mainboard">Mainboard</button>
+            <button class="pill" data-cat="sme">SME</button>
+          </div>
+
+          <div class="filter-group" role="group" aria-label="Status filter">
+            <button class="pill active" data-status="active">Open &amp; Upcoming</button>
+            <button class="pill" data-status="all">All Recent</button>
+          </div>
+
+          <input id="live-search" class="search-input" type="search" placeholder="Filter IPO by name…" aria-label="Filter IPO by name" />
+        </div>
+
+        <div id="live-error" class="alert alert-error hidden" role="alert"></div>
+
+        <div class="table-wrap">
+          <table class="gmp-table">
+            <thead>
+              <tr>
+                <th>IPO</th>
+                <th>Status</th>
+                <th class="num">Price</th>
+                <th class="num">GMP</th>
+                <th class="num">GMP %</th>
+                <th class="num">Est. Listing</th>
+                <th class="num">Subs.</th>
+                <th>Dates</th>
+              </tr>
+            </thead>
+            <tbody id="live-tbody">
+              <tr><td colspan="8" class="empty-row">Loading live IPO GMP…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>
+      Grey Market Premium (GMP) is an unofficial, unregulated indicator. Local ML estimates are statistical projections from historical Indian IPOs — for educational use only, not investment advice.
+    </p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

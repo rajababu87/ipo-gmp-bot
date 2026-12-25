@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ipo-gmp-bot
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: CACHE_TTL_SECONDS
+        value: "300"
+      - key: GMP_SOURCE
+        value: "auto"
+      # Optional: set both below in Render Dashboard to run Telegram Bot webhook in the same free service
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: WEBHOOK_URL
+        sync: false
